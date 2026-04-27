@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BioQuest: NCERT Class 6 Life Lab</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --card2:#0f1730;
+      --text:#eaf0ff;
+      --muted:#b9c6ff;
+      --good:#34d399;
+      --bad:#fb7185;
+      --accent:#7c3aed;
+      --accent2:#22c55e;
+      --gold:#fbbf24;
+      --shadow: 0 16px 50px rgba(0,0,0,.35);
+      --radius:18px;
+      --ring: 0 0 0 3px rgba(124,58,237,.25);
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(124,58,237,.35), transparent 60%),
+        radial-gradient(900px 600px at 80% 20%, rgba(34,197,94,.25), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(251,191,36,.18), transparent 60%),
+        linear-gradient(180deg, #070a14, var(--bg));
+      overflow-x:hidden;
+    }
+    .wrap{ max-width:1080px; margin:0 auto; padding:22px 16px 48px; }
+    header{
+      display:flex; gap:14px; align-items:center; justify-content:space-between;
+      padding:14px 16px; border-radius:var(--radius);
+      background:rgba(18,26,51,.75); backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      position:sticky; top:10px; z-index:5;
+    }
+    .brand{ display:flex; gap:12px; align-items:center; }
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 55%),
+        linear-gradient(135deg, rgba(124,58,237,1), rgba(34,197,94,1));
+      box-shadow: 0 12px 30px rgba(124,58,237,.25);
+      position:relative; overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+      transform: rotate(20deg);
+      animation: shine 3.2s linear infinite;
+    }
+    @keyframes shine{ 0%{ transform: translateX(-40%) rotate(20deg); } 100%{ transform: translateX(40%) rotate(20deg); } }
+    .title{ line-height:1.1; }
+    .title h1{ margin:0; font-size:16px; letter-spacing:.2px; }
+    .title p{ margin:3px 0 0; font-size:12px; color:var(--muted); }
+    .hud{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .pill{
+      display:flex; gap:8px; align-items:center;
+      padding:8px 10px; border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      font-size:13px;
+    }
+    .pill b{ font-weight:800; }
+    .btn{
+      cursor:pointer; user-select:none;
+      border:0; border-radius:14px;
+      padding:10px 12px;
+      background: linear-gradient(135deg, rgba(124,58,237,1), rgba(34,197,94,1));
+      color:white;
+      font-weight:800;
+      box-shadow: 0 14px 30px rgba(124,58,237,.22);
+      transition: transform .08s ease, filter .2s ease;
+    }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+    .btn.secondary{
+      background: rgba(255,255,255,.08);
+      box-shadow:none;
+      border:1px solid rgba(255,255,255,.1);
+      font-weight:700;
+    }
+    .btn.ghost{
+      background: transparent;
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+      font-weight:700;
+    }
+
+    main{ margin-top:16px; }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      header{ position:relative; top:auto; }
+    }
+    .panel{
+      background: rgba(18,26,51,.72);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel .head{
+      padding:14px 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .panel .head h2{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.25px;
+    }
+    .panel .body{ padding:16px; }
+
+    .worlds{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:12px;
+    }
+    @media (max-width: 650px){ .worlds{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .world{
+      padding:12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      transition: transform .12s ease, box-shadow .2s ease, border-color .2s ease;
+      position:relative;
+      min-height:110px;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .world:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,.18); }
+    .world.locked{ opacity:.55; filter: saturate(.7); }
+    .world .name{ font-weight:900; font-size:13px; margin:0; }
+    .world .desc{ margin:0; color:var(--muted); font-size:12px; line-height:1.25; }
+    .world .meta{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:auto; }
+    .tag{
+      font-size:11px;
+      padding:5px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.12);
+      color: rgba(234,240,255,.9);
+      white-space:nowrap;
+    }
+    .stars{ display:flex; gap:3px; }
+    .star{
+      width:14px; height:14px;
+      clip-path: polygon(50% 0%, 62% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 38% 35%);
+      background: rgba(255,255,255,.18);
+    }
+    .star.on{ background: var(--gold); box-shadow: 0 0 0 2px rgba(251,191,36,.18); }
+
+    .card{
+      background: rgba(15,23,48,.82);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      padding:12px;
+    }
+    .card h3{ margin:0 0 6px; font-size:13px; }
+    .card p{ margin:0; color:var(--muted); font-size:12px; line-height:1.35; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .spacer{ height:10px; }
+    .big{
+      padding:16px;
+      border-radius:18px;
+      background:
+        radial-gradient(900px 200px at 20% 10%, rgba(124,58,237,.22), transparent 60%),
+        radial-gradient(700px 230px at 80% 20%, rgba(34,197,94,.16), transparent 55%),
+        rgba(15,23,48,.75);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .big h2{ margin:0 0 6px; font-size:18px; }
+    .big p{ margin:0; color:var(--muted); }
+
+    /* Activity UI */
+    .progressDots{ display:flex; gap:6px; align-items:center; }
+    .dot{ width:8px; height:8px; border-radius:999px; background: rgba(255,255,255,.14); }
+    .dot.on{ background: rgba(34,197,94,.95); box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+
+    .toast{
+      position:fixed;
+      left:50%; transform: translateX(-50%);
+      bottom:18px;
+      padding:10px 12px;
+      border-radius: 14px;
+      background: rgba(18,26,51,.92);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow);
+      display:none;
+      max-width:min(680px, calc(100vw - 32px));
+      z-index:50;
+    }
+    .toast.show{ display:block; animation: pop .16s ease; }
+    @keyframes pop{ from{ transform: translateX(-50%) translateY(6px); opacity:.0; } to{ transform: translateX(-50%) translateY(0); opacity:1; } }
+
+    .confetti{
+      pointer-events:none;
+      position:fixed; inset:0;
+      overflow:hidden;
+      display:none;
+      z-index:60;
+    }
+    .confetti.show{ display:block; }
+    .piece{
+      position:absolute;
+      width:10px; height:10px;
+      border-radius:3px;
+      opacity:.9;
+      animation: fall 900ms ease-in forwards;
+    }
+    @keyframes fall{
+      0%{ transform: translateY(-30px) rotate(0deg); opacity:0; }
+      10%{ opacity:1; }
+      100%{ transform: translateY(110vh) rotate(520deg); opacity:0; }
+    }
+
+    /* Drag & Drop */
+    .bins{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 650px){ .bins{ grid-template-columns: 1fr; } }
+    .bin{
+      border-radius: 16px;
+      padding:12px;
+      background: rgba(255,255,255,.05);
+      border:1px dashed rgba(255,255,255,.18);
+      min-height:150px;
+      position:relative;
+      transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .bin.over{ box-shadow: var(--ring); border-color: rgba(124,58,237,.55); transform: translateY(-1px); }
+    .bin h4{ margin:0 0 8px; font-size:13px; }
+    .dropZone{
+      display:flex; flex-wrap:wrap; gap:8px;
+      align-items:flex-start;
+    }
+    .itemBank{ display:flex; flex-wrap:wrap; gap:8px; }
+    .chip{
+      padding:9px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.10);
+      cursor: grab;
+      font-weight:800;
+      font-size:12px;
+      letter-spacing:.2px;
+      user-select:none;
+    }
+    .chip:active{ cursor: grabbing; }
+    .chip.good{ border-color: rgba(52,211,153,.55); }
+    .chip.bad{ border-color: rgba(251,113,133,.55); }
+    .hint{
+      margin-top:10px;
+      padding:10px;
+      border-radius: 14px;
+      background: rgba(251,191,36,.10);
+      border:1px solid rgba(251,191,36,.18);
+      color: rgba(255,255,255,.92);
+      font-size:12px;
+      display:none;
+    }
+    .hint.show{ display:block; }
+
+    /* MCQ */
+    .q{
+      padding:12px;
+      border-radius:16px;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .q h4{ margin:0 0 8px; font-size:13px; }
+    .opts{ display:grid; gap:8px; margin-top:10px; }
+    .opt{
+      text-align:left;
+      padding:10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.12);
+      color: var(--text);
+      cursor:pointer;
+      font-weight:750;
+    }
+    .opt:hover{ border-color: rgba(255,255,255,.22); }
+    .opt.correct{ border-color: rgba(52,211,153,.65); background: rgba(52,211,153,.12); }
+    .opt.wrong{ border-color: rgba(251,113,133,.65); background: rgba(251,113,133,.10); }
+
+    /* Modal */
+    .modalBackdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      z-index:70;
+      padding:18px;
+    }
+    .modalBackdrop.show{ display:grid; place-items:center; }
+    .modal{
+      width:min(860px, 100%);
+      border-radius: 20px;
+      background: rgba(18,26,51,.96);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modal .top{
+      padding:14px 16px;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+    }
+    .modal .top h3{ margin:0; font-size:14px; }
+    .modal .content{ padding:16px; }
+    .modal .actions{ padding:14px 16px; display:flex; gap:10px; justify-content:flex-end; border-top:1px solid rgba(255,255,255,.10); }
+    .small{ font-size:12px; color:var(--muted); }
+    .kbd{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11px; padding:2px 6px; border-radius:8px; border:1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.18); color: rgba(234,240,255,.92); }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="title">
+          <h1>BioQuest: NCERT Class 6 Life Lab</h1>
+          <p>Learn Biology by playing — drag, tap, listen, and level up.</p>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="pill" title="Your score">
+          <span>Points</span> <b id="points">0</b>
+        </div>
+        <div class="pill" title="Hints left (affects stars)">
+          <span>Hints</span> <b id="hintsLeft">3</b>
+        </div>
+        <button class="btn secondary" id="btnAudio">Audio: On</button>
+        <button class="btn ghost" id="btnReset">Reset</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel">
+        <div class="head">
+          <h2>World Map</h2>
+          <div class="progressDots" id="worldDots" aria-label="Progress"></div>
+        </div>
+        <div class="body">
+          <div class="big">
+            <h2 id="welcomeTitle">Choose a World</h2>
+            <p id="welcomeText">Finish a world to unlock the next one. Try for 3 stars by using fewer hints.</p>
+          </div>
+          <div class="spacer"></div>
+          <div class="worlds" id="worlds"></div>
+          <div class="spacer"></div>
+          <div class="card">
+            <h3>How to play</h3>
+            <p>
+              Drag items into the correct place, answer short quizzes, and collect stars.
+              Use <span class="kbd">Hint</span> if you’re stuck—then try again.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-live="polite">
+        <div class="head">
+          <h2>Mission Control</h2>
+          <div class="row">
+            <button class="btn secondary" id="btnReadAloud">Read Aloud</button>
+            <button class="btn secondary" id="btnHint">Hint</button>
+          </div>
+        </div>
+        <div class="body" id="missionPane">
+          <div class="card">
+            <h3>Tip</h3>
+            <p>Select a world to start. Your mission will appear here.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modalBackdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="top">
+        <h3 id="modalTitle">Level</h3>
+        <button class="btn ghost" id="btnCloseModal">Close</button>
+      </div>
+      <div class="content" id="modalContent"></div>
+      <div class="actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * BioQuest (Single-file)
+     * - 6 Worlds (NCERT-aligned)
+     * - Activity types: sort (drag-drop), mcq
+     * - Rewards, stars, progression, localStorage
+     * - Built-in sound via WebAudio (no external files)
+     ***********************/
+
+    // ---------- Storage ----------
+    const STORAGE_KEY = "bioquest_v1_progress";
+    const defaultState = {
+      points: 0,
+      hintsLeft: 3,
+      audioOn: true,
+      unlockedWorld: 0,
+      worldStars: [0,0,0,0,0,0], // 0-3
+      completed: [false,false,false,false,false,false]
+    };
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        // merge with defaults (forward-compatible)
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          worldStars: Array.isArray(parsed.worldStars) ? parsed.worldStars.slice(0,6).concat([0,0,0,0,0,0]).slice(0,6) : structuredClone(defaultState.worldStars),
+          completed: Array.isArray(parsed.completed) ? parsed.completed.slice(0,6).concat([false,false,false,false,false,false]).slice(0,6) : structuredClone(defaultState.completed),
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    // ---------- Simple Audio (WebAudio) ----------
+    let audioCtx = null;
+    function ensureAudio(){
+      if(!state.audioOn) return null;
+      if(audioCtx) return audioCtx;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+    function beep({freq=440, type="sine", dur=0.08, gain=0.06} = {}){
+      if(!state.audioOn) return;
+      const ctx = ensureAudio();
+      if(!ctx) return;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.value = gain;
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + dur);
+    }
+    function sfxCorrect(){
+      beep({freq: 660, type:"triangle", dur:0.06, gain:0.07});
+      setTimeout(()=>beep({freq: 880, type:"triangle", dur:0.08, gain:0.06}), 60);
+    }
+    function sfxWrong(){
+      beep({freq: 220, type:"sawtooth", dur:0.08, gain:0.04});
+      setTimeout(()=>beep({freq: 180, type:"sawtooth", dur:0.10, gain:0.035}), 60);
+    }
+    function sfxDrop(){ beep({freq: 520, type:"sine", dur:0.03, gain:0.03}); }
+    function sfxWin(){
+      beep({freq: 523, type:"triangle", dur:0.07, gain:0.05});
+      setTimeout(()=>beep({freq: 659, type:"triangle", dur:0.07, gain:0.05}), 90);
+      setTimeout(()=>beep({freq: 784, type:"triangle", dur:0.12, gain:0.06}), 180);
+    }
+
+    // ---------- Voice (Read Aloud) ----------
+    function speak(text){
+      try{
+        if(!("speechSynthesis" in window)) return toast("Read Aloud not supported on this device.");
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 1.0;
+        u.pitch = 1.05;
+        u.volume = 1.0;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    // ---------- UI helpers ----------
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+    const toastEl = $("#toast");
+    function toast(msg){
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(()=>toastEl.classList.remove("show"), 1800);
+    }
+    function confetti(){
+      const host = $("#confetti");
+      host.innerHTML = "";
+      host.classList.add("show");
+      const colors = ["#7c3aed","#22c55e","#fbbf24","#60a5fa","#fb7185","#34d399"];
+      for(let i=0;i<34;i++){
+        const d = document.createElement("div");
+        d.className = "piece";
+        d.style.left = (Math.random()*100) + "vw";
+        d.style.background = colors[Math.floor(Math.random()*colors.length)];
+        d.style.animationDelay = (Math.random()*120) + "ms";
+        d.style.width = (8 + Math.random()*10) + "px";
+        d.style.height = (8 + Math.random()*10) + "px";
+        host.appendChild(d);
+      }
+      setTimeout(()=>host.classList.remove("show"), 950);
+    }
+    function setText(id, value){ $(id).textContent = value; }
+    function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+
+    // ---------- Game content (NCERT-aligned, simplified) ----------
+    const WORLDS = [
+      {
+        id:0,
+        name:"World 1: Food Detectives",
+        ncert:"Ch 1: Food—Where Does It Come From?",
+        desc:"Sort foods by source and match edible plant parts.",
+        intro:"Welcome, Food Detective! Sort foods into Plant or Animal sources, then match foods to the plant part we eat.",
+        hint:"Think: milk/eggs come from animals. Carrot is a root, potato is a stem.",
+        tasks:[
+          {
+            type:"sort",
+            title:"Mission A: Plant vs Animal",
+            prompt:"Drag each food into the correct box.",
+            bins:[
+              {id:"plant", label:"Plant Source"},
+              {id:"animal", label:"Animal Source"}
+            ],
+            items:[
+              {id:"rice", label:"Rice", correctBin:"plant"},
+              {id:"milk", label:"Milk", correctBin:"animal"},
+              {id:"egg", label:"Egg", correctBin:"animal"},
+              {id:"spinach", label:"Spinach", correctBin:"plant"},
+              {id:"honey", label:"Honey", correctBin:"animal"},
+              {id:"apple", label:"Apple", correctBin:"plant"},
+            ],
+            explainCorrect:"Great sorting! Some foods come from plants, some from animals.",
+          },
+          {
+            type:"sort",
+            title:"Mission B: Which plant part do we eat?",
+            prompt:"Drag each food to the correct plant part.",
+            bins:[
+              {id:"root", label:"Root"},
+              {id:"stem", label:"Stem"},
+              {id:"leaf", label:"Leaf"},
+              {id:"flower", label:"Flower"},
+              {id:"seed", label:"Seed"}
+            ],
+            items:[
+              {id:"carrot", label:"Carrot", correctBin:"root"},
+              {id:"potato", label:"Potato", correctBin:"stem"},
+              {id:"spinach2", label:"Spinach", correctBin:"leaf"},
+              {id:"cauliflower", label:"Cauliflower", correctBin:"flower"},
+              {id:"wheat", label:"Wheat", correctBin:"seed"},
+            ],
+            explainCorrect:"Nice! Different plant parts can be our food."
+          }
+        ],
+        passStars:{
+          base:1,
+          hintPenaltyPerUse:1,
+          timeBonus:false
+        }
+      },
+      {
+        id:1,
+        name:"World 2: Nutrient Ninjas",
+        ncert:"Ch 2: Components of Food",
+        desc:"Build a balanced tiffin and match nutrients to foods.",
+        intro:"Nutrient Ninjas, assemble! Choose foods to make a balanced meal and answer quick questions.",
+        hint:"Carbs give energy, proteins help growth/repair, vitamins & minerals keep you healthy.",
+        tasks:[
+          {
+            type:"mcq",
+            title:"Mission A: Nutrients & Jobs",
+            prompt:"Pick the correct answer.",
+            questions:[
+              {
+                q:"Which nutrient mainly gives us energy?",
+                options:["Proteins","Carbohydrates","Vitamins","Minerals"],
+                correctIndex:1,
+                explain:"Carbohydrates are a main energy-giving nutrient."
+              },
+              {
+                q:"Which nutrient helps growth and repair of the body?",
+                options:["Fats","Proteins","Roughage","Water"],
+                correctIndex:1,
+                explain:"Proteins help in growth and repair."
+              },
+              {
+                q:"What helps in digestion and prevents constipation?",
+                options:["Roughage","Fats","Proteins","Minerals"],
+                correctIndex:0,
+                explain:"Roughage (dietary fibre) helps digestion."
+              }
+            ]
+          },
+          {
+            type:"sort",
+            title:"Mission B: Match nutrient to food",
+            prompt:"Drag foods to the best nutrient group (simple match).",
+            bins:[
+              {id:"carb", label:"Carbohydrates"},
+              {id:"protein", label:"Proteins"},
+              {id:"fat", label:"Fats"},
+              {id:"vitmin", label:"Vitamins & Minerals"}
+            ],
+            items:[
+              {id:"bread", label:"Bread", correctBin:"carb"},
+              {id:"rice2", label:"Rice", correctBin:"carb"},
+              {id:"dal", label:"Dal (pulses)", correctBin:"protein"},
+              {id:"egg2", label:"Egg", correctBin:"protein"},
+              {id:"ghee", label:"Ghee", correctBin:"fat"},
+              {id:"nuts", label:"Nuts", correctBin:"fat"},
+              {id:"orange", label:"Orange", correctBin:"vitmin"},
+              {id:"spinach3", label:"Green leafy veg", correctBin:"vitmin"},
+            ],
+            explainCorrect:"Good! Real meals have a mix of nutrients."
+          }
+        ],
+        passStars:{ base:1, hintPenaltyPerUse:1, timeBonus:false }
+      },
+      {
+        id:2,
+        name:"World 3: Plant Builders Lab",
+        ncert:"Ch 7: Getting to Know Plants",
+        desc:"Identify plant parts and their simple functions.",
+        intro:"Build a plant and match each part to its job!",
+        hint:"Roots absorb water, stem supports and carries water, leaves make food (simple), flower makes seeds.",
+        tasks:[
+          {
+            type:"mcq",
+            title:"Mission A: Plant Part Functions",
+            prompt:"Answer these quick questions.",
+            questions:[
+              {
+                q:"Which part absorbs water and minerals from soil?",
+                options:["Root","Leaf","Flower","Fruit"],
+                correctIndex:0,
+                explain:"Roots absorb water and minerals."
+              },
+              {
+                q:"Which part supports the plant and carries water?",
+                options:["Stem","Petal","Seed","Bark only"],
+                correctIndex:0,
+                explain:"The stem supports and helps transport water."
+              },
+              {
+                q:"Which part helps in making seeds (later fruits)?",
+                options:["Flower","Root","Stem","Soil"],
+                correctIndex:0,
+                explain:"Flowers help in making seeds."
+              }
+            ]
+          }
+        ],
+        passStars:{ base:1, hintPenaltyPerUse:1, timeBonus:false }
+      },
+      {
+        id:3,
+        name:"World 4: Move‑It Skeleton Quest",
+        ncert:"Ch 8: Body Movements",
+        desc:"Learn joints and how bones help movement.",
+        intro:"Meet Skelly! Choose the right joint for each movement.",
+        hint:"Elbow = hinge, shoulder/hip = ball-and-socket, neck rotation = pivot, skull bones = fixed.",
+        tasks:[
+          {
+            type:"mcq",
+            title:"Mission A: Joint Match",
+            prompt:"Pick the correct joint type.",
+            questions:[
+              {
+                q:"Which joint is in the elbow?",
+                options:["Ball-and-socket","Hinge","Pivot","Fixed"],
+                correctIndex:1,
+                explain:"Elbow is a hinge joint (bends like a door)."
+              },
+              {
+                q:"Which joint is in the shoulder?",
+                options:["Hinge","Fixed","Ball-and-socket","Pivot"],
+                correctIndex:2,
+                explain:"Shoulder is a ball-and-socket joint (moves many ways)."
+              },
+              {
+                q:"Bones in the skull are mostly…",
+                options:["Hinge","Fixed","Pivot","Ball-and-socket"],
+                correctIndex:1,
+                explain:"Skull bones are fixed joints."
+              }
+            ]
+          }
+        ],
+        passStars:{ base:1, hintPenaltyPerUse:1, timeBonus:false }
+      },
+      {
+        id:4,
+        name:"World 5: Habitat Explorers",
+        ncert:"Ch 9: Living Organisms & Their Surroundings",
+        desc:"Match animals to habitats and adaptations.",
+        intro:"Explore habitats and match adaptations to survival needs!",
+        hint:"Fish have gills/fins for water. Camel suits desert. Duck’s webbed feet help swimming.",
+        tasks:[
+          {
+            type:"sort",
+            title:"Mission A: Habitat Match",
+            prompt:"Drag each organism to its habitat.",
+            bins:[
+              {id:"desert", label:"Desert"},
+              {id:"aquatic", label:"Aquatic (Water)"},
+              {id:"mountain", label:"Mountain"},
+              {id:"grassland", label:"Grassland/Plains"}
+            ],
+            items:[
+              {id:"camel", label:"Camel", correctBin:"desert"},
+              {id:"fish", label:"Fish", correctBin:"aquatic"},
+              {id:"goat", label:"Mountain goat", correctBin:"mountain"},
+              {id:"lion", label:"Lion", correctBin:"grassland"},
+            ],
+            explainCorrect:"Great! Different habitats need different features (adaptations)."
+          }
+        ],
+        passStars:{ base:1, hintPenaltyPerUse:1, timeBonus:false }
+      },
+      {
+        id:5,
+        name:"World 6: Sorter Squad",
+        ncert:"Grouping skill (reinforces Ch 9 style sorting)",
+        desc:"Group organisms by simple observable features.",
+        intro:"Sorter Squad mission! Group by features like lives in water/land, flies/doesn’t, legs/no legs.",
+        hint:"Choose one clear rule and apply it consistently.",
+        tasks:[
+          {
+            type:"sort",
+            title:"Mission A: Water vs Land",
+            prompt:"Sort these into Water or Land.",
+            bins:[
+              {id:"water", label:"Lives in Water"},
+              {id:"land", label:"Lives on Land"}
+            ],
+            items:[
+              {id:"fish2", label:"Fish", correctBin:"water"},
+              {id:"frog", label:"Frog (mostly land & water)", correctBin:"land"},
+              {id:"cow", label:"Cow", correctBin:"land"},
+              {id:"whale", label:"Whale", correctBin:"water"},
+            ],
+            explainCorrect:"Nice sorting! Some animals live mainly on land, some in water."
+          }
+        ],
+        passStars:{ base:1, hintPenaltyPerUse:1, timeBonus:false }
+      }
+    ];
+
+    // ---------- Rendering World Map ----------
+    const worldsEl = $("#worlds");
+    const worldDotsEl = $("#worldDots");
+    function renderWorldDots(){
+      worldDotsEl.innerHTML = "";
+      for(let i=0;i<WORLDS.length;i++){
+        const d = document.createElement("div");
+        d.className = "dot" + (i <= state.unlockedWorld ? " on" : "");
+        worldDotsEl.appendChild(d);
+      }
+    }
+    function renderWorlds(){
+      worldsEl.innerHTML = "";
+      WORLDS.forEach((w, i) => {
+        const locked = i > state.unlockedWorld;
+        const el = document.createElement("div");
+        el.className = "world" + (locked ? " locked" : "");
+        el.tabIndex = locked ? -1 : 0;
+        el.setAttribute("role","button");
+        el.setAttribute("aria-label", locked ? `${w.name} (Locked)` : w.name);
+
+        const stars = state.worldStars[i] ?? 0;
+
+        el.innerHTML = `
+          <p class="name">${w.name}</p>
+          <p class="desc">${w.desc}</p>
+          <div class="meta">
+            <span class="tag">${w.ncert}</span>
+            <div class="stars" aria-label="${stars} stars">
+              <div class="star ${stars>=1?'on':''}"></div>
+              <div class="star ${stars>=2?'on':''}"></div>
+              <div class="star ${stars>=3?'on':''}"></div>
+            </div>
+          </div>
+        `;
+
+        if(!locked){
+          el.addEventListener("click", () => openWorld(i));
+          el.addEventListener("keydown", (e) => {
+            if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openWorld(i); }
+          });
+        }
+        worldsEl.appendChild(el);
+      });
+    }
+
+    // ---------- Modal / Level runner ----------
+    const modalBackdrop = $("#modalBackdrop");
+    const modalTitle = $("#modalTitle");
+    const modalContent = $("#modalContent");
+    const modalActions = $("#modalActions");
+    $("#btnCloseModal").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e)=>{ if(e.target === modalBackdrop) closeModal(); });
+
+    let activeWorldIndex = null;
+    let activeTaskIndex = 0;
+    let worldHintsUsed = 0;
+
+    function openModal(){
+      modalBackdrop.classList.add("show");
+      // Resume audio context on user gesture (helps autoplay policies)
+      ensureAudio();
+    }
+    function closeModal(){
+      modalBackdrop.classList.remove("show");
+      window.speechSynthesis?.cancel?.();
+    }
+
+    function openWorld(i){
+      activeWorldIndex = i;
+      activeTaskIndex = 0;
+      worldHintsUsed = 0;
+
+      const w = WORLDS[i];
+      $("#welcomeTitle").textContent = w.name;
+      $("#welcomeText").textContent = w.intro;
+
+      showMissionCard(w);
+      runTask();
+      openModal();
+    }
+
+    function showMissionCard(w){
+      const pane = $("#missionPane");
+      pane.innerHTML = `
+        <div class="card">
+          <h3>${w.name}</h3>
+          <p class="small"><b>NCERT:</b> ${w.ncert}</p>
+          <div class="spacer"></div>
+          <p>${w.intro}</p>
+        </div>
+      `;
+    }
+
+    function runTask(){
+      const w = WORLDS[activeWorldIndex];
+      const task = w.tasks[activeTaskIndex];
+
+      modalTitle.textContent = `${w.name} — Task ${activeTaskIndex+1} of ${w.tasks.length}`;
+      modalContent.innerHTML = "";
+      modalActions.innerHTML = "";
+
+      // Task header
+      const header = document.createElement("div");
+      header.className = "big";
+      header.innerHTML = `
+        <h2>${task.title}</h2>
+        <p>${task.prompt}</p
+$$
